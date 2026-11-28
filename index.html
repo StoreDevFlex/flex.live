@@ -42,4 +42,246 @@ h2{font-size:22px;margin-bottom:18px}
 .kind,.slot{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:14px;font:700 13px Manrope,sans-serif;cursor:pointer}
 .kind.on{border-color:var(--accent);box-shadow:0 0 30px -10px var(--accent)}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
-.slot.on
+.slot.on{background:var(--accent);color:#0b0b0b;border-color:var(--accent)}
+input,textarea{width:100%;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px 12px;font:14px Manrope,sans-serif;margin-bottom:10px}
+label{display:block;font-size:12px;color:var(--muted)}
+.holder{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px}
+.avatar{width:40px;height:40px;border-radius:50%;background:#26242c;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.holder .info{flex:1;min-width:0}.holder small{color:var(--muted)}
+.tier{background:var(--accent);color:#0b0b0b;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700}
+.notice{background:var(--accent);color:#0b0b0b;text-align:center;font-weight:700;font-size:14px;padding:8px 16px}
+footer{border-top:1px solid var(--line);margin-top:80px;padding:24px;text-align:center;color:var(--muted);font-size:12px}
+footer a{color:inherit;opacity:.3;padding:0 8px;text-decoration:none}
+.hidden{display:none!important}
+#panel{max-width:560px;padding-top:40px;padding-bottom:60px}
+.member{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;font-size:14px}
+.member input{margin:0;flex:1;min-width:80px}
+@media(min-width:640px){.hero .txt{padding:40px}.hero h1{font-size:44px}.two{grid-template-columns:1fr 1fr}.slots{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+<div id="notice" class="notice hidden"></div>
+
+<!-- ANA SAYFA -->
+<div id="site" class="container">
+  <header>
+    <div class="logo" id="logo"></div>
+    <a class="btn" id="login1" href="#">Giriş yap</a>
+  </header>
+  <div class="hero pic" id="heroPic">
+    <div class="shade"></div>
+    <div class="txt">
+      <div class="eyebrow">STEAL A BRAINROT · ROBLOX</div>
+      <h1 id="title"></h1>
+      <p id="tagline"></p>
+      <div class="row"><a class="btn" id="login2" href="#">Discord ile giriş yap</a></div>
+    </div>
+  </div>
+  <section><h2>Scriptler</h2><div class="grid two" id="products"></div></section>
+  <section>
+    <h2>Bakiye ekle</h2>
+    <form class="box" id="topupForm">
+      <div class="kinds">
+        <button type="button" class="kind on" data-kind="Google Play">Google Play kodu</button>
+        <button type="button" class="kind" data-kind="Apple">Apple kodu</button>
+      </div>
+      <div class="slots" id="slots"></div>
+      <input id="code" placeholder="Hediye kartı kodunu yaz" minlength="6" required autocomplete="off">
+      <button class="btn" type="submit">Kodu gönder</button>
+      <p id="topupMsg" style="margin-top:10px;color:#5fd68b;font-weight:700"></p>
+    </form>
+  </section>
+  <section><h2>Key sahipleri</h2><div class="grid two" id="holders"></div></section>
+  <footer><span id="foot"></span> · Roblox ile bağlantılı değildir <a href="#" id="secret">·</a></footer>
+</div>
+
+<!-- GİZLİ PANEL: en alttaki küçük noktaya tıkla -->
+<div id="panel" class="container hidden">
+  <div id="panelLogin" class="box">
+    <h2>Yönetici girişi</h2>
+    <input id="adminUser" placeholder="Kullanıcı adı">
+    <input id="adminPass" type="password" placeholder="Şifre">
+    <button class="btn" id="adminLoginBtn">Giriş yap</button>
+    <p id="adminErr" style="color:#ff5d5d;margin-top:10px"></p>
+  </div>
+  <div id="panelBody" class="hidden">
+    <div class="row" style="justify-content:space-between;margin-bottom:20px"><h2 style="margin:0">Panel</h2><button class="btn ghost small" id="panelClose">Siteye dön</button></div>
+    <div class="box">
+      <h3>Site</h3>
+      <label>Site adı<input data-set="name"></label>
+      <label>Büyük başlık<input data-set="title"></label>
+      <label>Alt yazı<textarea data-set="tagline" rows="2"></textarea></label>
+      <label>Üst duyuru (boş olabilir)<input data-set="notice"></label>
+      <label>Discord giriş linki<input data-set="discord"></label>
+      <label>Renk<input data-set="color" type="color" style="height:42px;padding:4px"></label>
+      <label>Kar miktarı (0-400)<input data-set="snow" type="number" min="0" max="400"></label>
+      <label>Kar hızı (0.2-3)<input data-set="speed" type="number" min="0.2" max="3" step="0.1"></label>
+      <label>Ana görsel linki<input data-set="heroImg"></label>
+      <label>ya da cihazdan seç<input type="file" accept="image/*" data-img="heroImg"></label>
+    </div>
+    <div id="productForms"></div>
+    <button class="btn" id="saveAll" style="margin-bottom:30px">Hepsini kaydet</button>
+    <button class="btn ghost" id="resetAll" style="margin-bottom:30px">Sıfırla</button>
+    <h3 style="margin-bottom:10px">Üyeler</h3>
+    <div id="members"></div>
+    <div class="row"><input id="newName" placeholder="Yeni üye adı" style="flex:1;margin:0"><button class="btn small" id="addMember">Ekle</button></div>
+  </div>
+</div>
+</div>
+
+<script>
+/* ===== VARSAYILAN AYARLAR: buradan da düzenleyebilirsin ===== */
+/* Görseller: tırnakların içine resim linki koyabilirsin (boşsa renkli arka plan çıkar). */
+var PICS = { hero: "", packetLagger: "", autoJoiner: "" };
+var ADMIN_USER = "flexx1", ADMIN_PASS = "flexx1"; // Dosyayı açan herkes bunu görebilir.
+var SLOTS = [50, 100, 250, 500, 1000];
+var DEFAULTS = {
+  name: "flex.live", title: "Brainrotu çal. Lobiyi laglat.",
+  tagline: "Steal a Brainrot için en hızlı scriptler. Key al, gir, flexle.",
+  notice: "", color: "#b47cff", snow: 140, speed: 1, heroImg: PICS.hero,
+  discord: "https://discord.com/oauth2/authorize?client_id=1570925511163510884&permissions=8&integration_type=0&scope=bot+applications.commands",
+  products: [
+    { name: "Packet Lagger", price: 150, img: PICS.packetLagger, text: "Steal a Brainrot için packet lagger. Tek tuşla aç, kapat." },
+    { name: "Auto Joiner", price: 100, img: PICS.autoJoiner, text: "En iyi brainrot sunucularına otomatik katıl, sırada bekleme." }
+  ],
+  members: [{ name: "ornek_uye", tier: "VIP", since: "2026-11-01", balance: 0 }]
+};
+
+/* ===== KOD ===== */
+function $(id) { return document.getElementById(id); }
+function all(q) { return Array.prototype.slice.call(document.querySelectorAll(q)); }
+function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML.replace(/"/g, "&quot;"); }
+function tl(n) { return Number(n).toLocaleString("tr-TR") + " ₺"; }
+function dateTr(s) { return new Date(s).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" }); }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+var S;
+try { S = JSON.parse(localStorage.getItem("flex_site_v2")); } catch (e) {}
+if (!S || !S.products) S = clone(DEFAULTS);
+function persist() {
+  try { localStorage.setItem("flex_site_v2", JSON.stringify(S)); }
+  catch (e) { alert("Kaydedilemedi: görsel çok büyük olabilir, link kullanmayı dene."); }
+}
+function bg(el, url) { el.style.backgroundImage = url ? 'url("' + url.replace(/"/g, "") + '")' : ""; }
+
+function render() {
+  document.documentElement.style.setProperty("--accent", S.color);
+  document.title = S.name;
+  var parts = S.name.split(".");
+  $("logo").innerHTML = esc(parts[0]) + (parts.length > 1 ? "<span>." + esc(parts.slice(1).join(".")) + "</span>" : "");
+  $("foot").textContent = S.name;
+  $("title").textContent = S.title;
+  $("tagline").textContent = S.tagline;
+  $("notice").textContent = S.notice;
+  $("notice").classList.toggle("hidden", !S.notice);
+  $("login1").href = $("login2").href = S.discord;
+  bg($("heroPic"), S.heroImg);
+  $("products").innerHTML = S.products.map(function (p, i) {
+    return '<article class="card"><div class="pic" data-pic="' + i + '"></div><div class="body"><div class="top"><h3>' + esc(p.name) +
+      '</h3><span class="price">' + tl(p.price) + '</span></div><p>' + esc(p.text) + '</p><a class="btn" href="' + esc(S.discord) + '">Key satın al</a></div></article>';
+  }).join("");
+  S.products.forEach(function (p, i) { bg(document.querySelector('[data-pic="' + i + '"]'), p.img); });
+  $("holders").innerHTML = S.members.map(function (m) {
+    return '<div class="holder"><div class="avatar">' + esc(m.name.charAt(0).toUpperCase()) + '</div><div class="info"><b>' + esc(m.name) +
+      '</b><br><small>' + dateTr(m.since) + ' tarihinden beri</small></div><span class="tier">' + esc(m.tier) + '</span></div>';
+  }).join("") || '<p style="color:var(--muted)">Henüz key alan yok.</p>';
+  startSnow();
+}
+
+function fillPanel() {
+  all("[data-set]").forEach(function (el) { el.value = S[el.dataset.set]; });
+  $("productForms").innerHTML = S.products.map(function (p, i) {
+    return '<div class="box"><h3>' + (i + 1) + '. script</h3><label>Adı<input data-p="' + i + '" data-k="name" value="' + esc(p.name) +
+      '"></label><label>Fiyatı (₺)<input type="number" min="0" data-p="' + i + '" data-k="price" value="' + p.price +
+      '"></label><label>Açıklaması<textarea rows="2" data-p="' + i + '" data-k="text">' + esc(p.text) +
+      '</textarea></label><label>Görsel linki<input data-p="' + i + '" data-k="img" value="' + esc(p.img) +
+      '"></label><label>ya da cihazdan seç<input type="file" accept="image/*" data-img="' + i + '"></label></div>';
+  }).join("");
+  $("members").innerHTML = S.members.map(function (m, i) {
+    return '<div class="member"><b>' + esc(m.name) + '</b> · ' + dateTr(m.since) + '<div class="row" style="margin-top:8px"><input value="' + esc(m.tier) +
+      '" data-tier="' + i + '" placeholder="Üyelik"><input type="number" value="' + m.balance + '" data-bal="' + i +
+      '" placeholder="Bakiye"><button class="btn small" data-save="' + i + '">Kaydet</button><button class="btn ghost small" data-del="' + i + '">Sil</button></div></div>';
+  }).join("");
+}
+
+function saveAll() {
+  all("[data-set]").forEach(function (el) { S[el.dataset.set] = el.type === "number" ? Number(el.value) || 0 : el.value; });
+  S.snow = Math.max(0, Math.min(400, S.snow)); S.speed = Math.max(0.2, Math.min(3, S.speed));
+  all("[data-p]").forEach(function (el) { S.products[+el.dataset.p][el.dataset.k] = el.dataset.k === "price" ? Number(el.value) || 0 : el.value; });
+  persist(); render(); fillPanel();
+}
+
+// Cihazdan seçilen görseli küçültüp kaydeder (sadece bu tarayıcıda görünür).
+document.addEventListener("change", function (e) {
+  var t = e.target;
+  if (t.type !== "file" || !t.files[0]) return;
+  var img = new Image(), key = t.dataset.img;
+  img.onload = function () {
+    var k = Math.min(1, 900 / img.width), c = document.createElement("canvas");
+    c.width = img.width * k; c.height = img.height * k;
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    var url = c.toDataURL("image/jpeg", 0.75);
+    saveAll();
+    if (key === "heroImg") S.heroImg = url; else S.products[+key].img = url;
+    persist(); render(); fillPanel();
+  };
+  img.src = URL.createObjectURL(t.files[0]);
+});
+
+var amount = 100, kind = "Google Play";
+$("slots").innerHTML = SLOTS.map(function (a) { return '<button type="button" class="slot' + (a === amount ? " on" : "") + '" data-a="' + a + '">' + tl(a) + '</button>'; }).join("");
+document.addEventListener("click", function (e) {
+  var t = e.target, d = t.dataset || {};
+  if (d.a) { amount = +d.a; all(".slot").forEach(function (b) { b.classList.toggle("on", b === t); }); }
+  if (d.kind) { kind = d.kind; all(".kind").forEach(function (b) { b.classList.toggle("on", b === t); }); }
+  if (d.save) { var m = S.members[+d.save]; m.tier = document.querySelector('[data-tier="' + d.save + '"]').value || "Üye"; m.balance = Number(document.querySelector('[data-bal="' + d.save + '"]').value) || 0; persist(); render(); fillPanel(); }
+  if (d.del) { S.members.splice(+d.del, 1); persist(); render(); fillPanel(); }
+  if (t.id === "addMember" && $("newName").value.trim()) { S.members.push({ name: $("newName").value.trim(), tier: "VIP", since: new Date().toISOString().slice(0, 10), balance: 0 }); $("newName").value = ""; persist(); render(); fillPanel(); }
+  if (t.id === "saveAll") saveAll();
+  if (t.id === "resetAll" && confirm("Her şey ilk haline dönsün mü?")) { S = clone(DEFAULTS); persist(); render(); fillPanel(); }
+  if (t.id === "secret") { e.preventDefault(); $("site").classList.add("hidden"); $("panel").classList.remove("hidden"); }
+  if (t.id === "panelClose") { $("panel").classList.add("hidden"); $("site").classList.remove("hidden"); }
+  if (t.id === "adminLoginBtn") {
+    if ($("adminUser").value === ADMIN_USER && $("adminPass").value === ADMIN_PASS) { $("panelLogin").classList.add("hidden"); $("panelBody").classList.remove("hidden"); fillPanel(); }
+    else $("adminErr").textContent = "Kullanıcı adı ya da şifre yanlış.";
+  }
+});
+$("topupForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  $("topupMsg").textContent = kind + " kodu (" + tl(amount) + ") alındı. Onaylanınca bakiyene eklenecek.";
+  $("code").value = "";
+});
+
+/* F12 koruması */
+window.addEventListener("keydown", function (e) {
+  var k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
+  if (e.key === "F12" || (c && e.shiftKey && "ijck".indexOf(k) > -1) || (c && (k === "u" || k === "s"))) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+window.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+/* Kar efekti */
+var flakes = [], snowOn = false;
+function startSnow() {
+  var c = $("snow"), x = c.getContext("2d"), w, h, t = 0;
+  function size() { var d = Math.min(window.devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); }
+  size();
+  flakes = [];
+  for (var i = 0; i < S.snow; i++) flakes.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.4 + .6, v: Math.random() * .9 + .35, d: Math.random() * .6 - .3, p: Math.random() * 6.28, a: Math.random() * .6 + .3 });
+  if (snowOn) return;
+  snowOn = true;
+  addEventListener("resize", size);
+  (function draw() {
+    x.clearRect(0, 0, w, h); t += .01;
+    flakes.forEach(function (f) {
+      f.y += f.v * S.speed; f.x += f.d + Math.sin(t + f.p) * .35;
+      if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+      x.globalAlpha = f.a; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.28); x.fillStyle = "#fff"; x.fill();
+    });
+    requestAnimationFrame(draw);
+  })();
+}
+render();
+</script>
+</body>
+</html>
